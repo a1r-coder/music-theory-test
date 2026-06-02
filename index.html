@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Musiqa nazariyasi — Test</title>
+<style>
+  :root{
+    --bg:#0f1226; --card:#1a1f3a; --card2:#222845; --txt:#eef1ff; --muted:#9aa3c7;
+    --accent:#6c8cff; --accent2:#9b6cff; --green:#1fbf6b; --green-bg:#123d2b; --green-bd:#1fbf6b;
+    --red:#ff4d5e; --red-bg:#3d1620; --red-bd:#ff4d5e; --line:#2c3354;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 20% -10%,#1c2147 0,transparent 60%),
+               radial-gradient(900px 500px at 100% 0,#2a1c47 0,transparent 55%),var(--bg);
+    color:var(--txt);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;
+    padding:28px 16px 60px;
+  }
+  .wrap{width:100%;max-width:760px}
+  header{text-align:center;margin-bottom:22px}
+  header h1{font-size:24px;font-weight:800;letter-spacing:.3px}
+  header p{color:var(--muted);font-size:14px;margin-top:6px}
+
+  .bar{
+    display:flex;align-items:center;gap:14px;margin:18px 0 14px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;
+  }
+  .progress{flex:1;height:9px;background:#11152e;border-radius:99px;overflow:hidden}
+  .progress > i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+  .pill{font-size:13px;color:var(--muted);white-space:nowrap}
+  .pill b{color:var(--txt)}
+  .score{font-weight:800;color:var(--green)}
+
+  .card{
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line);border-radius:18px;padding:24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+  }
+  .qnum{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  .q{font-size:20px;font-weight:700;line-height:1.4;margin:10px 0 20px}
+
+  .opts{display:flex;flex-direction:column;gap:12px}
+  .opt{
+    text-align:left;width:100%;cursor:pointer;
+    background:#10142e;border:2px solid var(--line);color:var(--txt);
+    border-radius:14px;padding:15px 16px;font-size:16px;line-height:1.35;
+    display:flex;align-items:center;gap:13px;transition:all .15s ease;
+  }
+  .opt:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+  .opt:disabled{cursor:default}
+  .opt .mark{
+    flex:0 0 28px;height:28px;border-radius:8px;background:#1c2247;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--muted)
+  }
+  .opt.selected{border-color:var(--accent)}
+  .opt.correct{background:var(--green-bg);border-color:var(--green-bd)}
+  .opt.correct .mark{background:var(--green);color:#042; border-color:var(--green)}
+  .opt.wrong{background:var(--red-bg);border-color:var(--red-bd)}
+  .opt.wrong .mark{background:var(--red);color:#400; border-color:var(--red)}
+
+  .foot{display:flex;gap:12px;margin-top:22px}
+  .btn{
+    flex:1;cursor:pointer;border:none;border-radius:13px;padding:15px 18px;font-size:16px;font-weight:700;
+    transition:filter .15s ease,transform .05s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--txt);flex:0 0 auto;padding-left:22px;padding-right:22px}
+  .feedback{margin-top:16px;font-weight:700;font-size:15px;min-height:22px;text-align:center}
+  .feedback.ok{color:var(--green)}
+  .feedback.no{color:var(--red)}
+
+  /* navigator */
+  .nav{
+    margin-top:18px;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;padding:10px 14px;
+  }
+  .nav-head{
+    width:100%;background:transparent;border:none;cursor:pointer;color:var(--txt);
+    display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    padding:6px 2px;font-size:14px;font-weight:700;
+  }
+  .nav-head-left{display:inline-flex;align-items:center;gap:10px}
+  .nav-head .chev{color:var(--accent);font-size:13px;width:14px;display:inline-block}
+  .nav-count{font-size:12px;font-weight:700;color:var(--muted);background:#10142e;
+    border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+  .legend-wrap{display:inline-flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+  .grid{margin-top:12px}
+  .nav .legend{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+  .nav .legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+  .nav .legend .l-green{background:var(--green)}
+  .nav .legend .l-red{background:var(--red)}
+  .nav .legend .l-black{background:#10142e;border:1px solid var(--line)}
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:8px;
+  }
+  .cell{
+    aspect-ratio:1/1;border-radius:9px;border:1px solid var(--line);
+    background:#10142e;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:transform .1s ease,filter .1s ease;
+  }
+  .cell:hover{transform:translateY(-2px);filter:brightness(1.2)}
+  .cell.done-correct{background:var(--green);color:#042;border-color:var(--green)}
+  .cell.done-wrong{background:var(--red);color:#400;border-color:var(--red)}
+  .cell.current{outline:3px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 2px rgba(108,140,255,.3)}
+
+  /* results */
+  .result{text-align:center;padding:18px 6px}
+  .ring{
+    width:160px;height:160px;border-radius:50%;margin:8px auto 18px;display:grid;place-items:center;
+    background:conic-gradient(var(--green) var(--deg,0deg), #1c2247 0deg);
+    position:relative;
+  }
+  .ring::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--card)}
+  .ring .val{position:relative;z-index:1;font-size:34px;font-weight:800}
+  .ring .val small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+  .result h2{font-size:26px;margin-bottom:6px}
+  .result p{color:var(--muted);margin-bottom:22px}
+  .grade{font-size:18px;font-weight:800;margin:4px 0 18px}
+
+  .nav-more{
+    margin-top:12px;text-align:center;cursor:pointer;font-size:13px;font-weight:700;
+    color:var(--accent);background:#10142e;border:1px dashed var(--line);border-radius:10px;
+    padding:9px;transition:filter .1s ease;
+  }
+  .nav-more:hover{filter:brightness(1.3)}
+
+  /* menu / test selection */
+  .menu{display:flex;flex-direction:column;gap:16px}
+  .test-card{
+    display:flex;align-items:center;gap:18px;text-align:left;cursor:pointer;width:100%;
+    background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:18px;padding:22px;color:var(--txt);transition:all .15s ease;
+    box-shadow:0 14px 40px rgba(0,0,0,.25);
+  }
+  .test-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 22px 60px rgba(0,0,0,.4)}
+  .test-icon{
+    flex:0 0 60px;height:60px;border-radius:16px;font-size:30px;
+    background:#10142e;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  }
+  .test-body{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+  .test-title{font-size:18px;font-weight:800}
+  .test-sub{font-size:13px;color:var(--muted);line-height:1.4}
+  .test-meta{font-size:12px;font-weight:700;color:var(--accent);margin-top:4px}
+  .test-go{flex:0 0 auto;font-size:24px;color:var(--accent);font-weight:800}
+  .test-wrap{display:flex;flex-direction:column;gap:0}
+  .test-status{font-size:12px;font-weight:700;margin-top:7px;display:inline-block;
+    padding:3px 10px;border-radius:99px;width:fit-content}
+  .test-status.done{color:var(--green);background:var(--green-bg);border:1px solid var(--green-bd)}
+  .test-status.prog{color:#e0a93b;background:#3a2e12;border:1px solid #6b5418}
+  .test-restart{
+    align-self:flex-end;margin-top:8px;cursor:pointer;font-size:12px;font-weight:700;
+    color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:9px;
+    padding:7px 12px;transition:all .12s ease;
+  }
+  .test-restart:hover{color:var(--red);border-color:var(--red)}
+
+  .home-btn{
+    flex:0 0 auto;cursor:pointer;background:#10142e;border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;width:34px;height:34px;font-size:16px;line-height:1;display:flex;
+    align-items:center;justify-content:center;transition:all .12s ease;
+  }
+  .home-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* ---- mobile responsive ---- */
+  @media (max-width:600px){
+    body{padding:14px 10px 48px}
+    header h1{font-size:19px}
+    header p{font-size:12px}
+    .bar{padding:10px 12px;gap:10px;border-radius:12px}
+    .pill{font-size:12px}
+    .card{padding:16px;border-radius:14px}
+    .q{font-size:17px}
+    .opt{font-size:15px;padding:13px 13px;gap:10px;border-radius:12px}
+    .opt .mark{flex:0 0 24px;height:24px;font-size:13px}
+    .foot{flex-wrap:wrap;gap:9px}
+    .foot .btn{padding:13px 12px;font-size:15px}
+    .btn-primary{order:-1;flex:1 1 100%}        /* answer button full width on top */
+    .btn-ghost{flex:1 1 0;padding-left:10px;padding-right:10px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px}
+    .cell{font-size:12px;border-radius:7px}
+    .nav-head{font-size:13px}
+    .legend-wrap{gap:10px;font-size:11px;width:100%}
+  }
+  @media (max-width:380px){
+    .grid{grid-template-columns:repeat(6,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎼 Musiqa nazariyasi. Solfejio</h1>
+    <p>Bilimingizni sinab ko'ring — har bir to'g'ri javob uchun +1 ball</p>
+  </header>
+
+  <div id="app"></div>
+</div>
+
+<script>
+const QUESTIONS1 = [{"q": "Alt va tеnor kalitlari boshqacha nima dеb aytiladi?", "answers": ["Do kaliti", "Fa kaliti", "Mi kaliti", "Sol kaliti"], "correct": 0}, {"q": "Sеptakkord nеchta tovushdan iborat?", "answers": ["4 tа", "1 tа", "2 tа", "3 tа"], "correct": 0}, {"q": "Musiqiy tizim tovushkatoridagi asosiy pog‘onalarning pasayishi yoki ko‘tarilishi natijasida hosil bo‘ladigan pog‘onalarga nima dеyiladi?", "answers": ["hosila", "asosiy", "diatonik", "xaraktеrli"], "correct": 0}, {"q": "D2 qaysi akkordga yеchiladi?", "answers": ["Т6", "S", "D", "SII6"], "correct": 0}, {"q": "Dominantsеkundakkordni (D2 )  tashkil qiladigan intеrvallar izchilligini bеlgilang", "answers": ["kat.2+kat.3+ kich.3", "kat.3+kat.3+kich.2", "ort.2+kat.3+kich.3", "kat.3+kich.3"], "correct": 0}, {"q": "SII65 ladning nеchanchi pog‘onasidan tuziladi?", "answers": ["IV", "I", "III", "ladni o‘zgartiradi"], "correct": 0}, {"q": "SII2 ladning nеchanchi pog‘onasidan tuziladi?", "answers": ["I", "III", "IV", "VI"], "correct": 0}, {"q": "Yetakchi sеptakkord qaysi asosiy funktsiya guruhiga kiradi?", "answers": ["D", "Т ва D", "S", "T ва S"], "correct": 0}, {"q": "Yukoriga “c” dan “g”  gacha bo‘lgan oraliqda nеchta ton bor?", "answers": ["3,5 ton", "3 ton", "4,5 ton", "2 ton"], "correct": 0}, {"q": "Yetakchi sеptakkordning nеchta xili ko‘proq qo‘laniladi?", "answers": ["2 tа (kichik, kamaytirilgan)", "1 tа (katta majorli)", "3 tа (kichik minorli, katta minorli, kichik majorli)", "4 tа (kichik minorli, katta minorli, katta majorli, kichik majorli)"], "correct": 0}, {"q": "“Diyеz” so‘zi nimani anglatadi?", "answers": ["tovushning yarim ton ko‘tarilishi", "tovushning yarim ton pasayishi", "bir ton ko‘tarilishi", "bir ton pasayishi"], "correct": 0}, {"q": "Tovushlarni harfiy belgilash tizimi bo‘yicha “Do bеmol” tovushi qanday bеlgilanadi?", "answers": ["Сes (ces)", "Dis (dis)", "A (a)", "Ges (ges)"], "correct": 0}, {"q": "Tovushlarni harfiy belgilash tizimi bo‘yicha “Fa diyеz” tovushi qanday bеlgilanadi?", "answers": ["Fis (fis)", "В (b)", "Des (des)", "Еis (eis)"], "correct": 0}, {"q": "Tovushlarni harfiy belgilash tizimibo‘yicha “SI bеmol”tovushi qanday bеlgilanadi?", "answers": ["В", "С (c)", "Еs (es)", "Нis (his)"], "correct": 0}, {"q": "Dominanta sеkstakkordi qanday bеlgilanadi?", "answers": ["D6", "Т6", "S6", "VI6"], "correct": 0}, {"q": "Sеptakkord nеchta tovushdan iborat?", "answers": ["4 tа", "1 tа", "2 tа", "3 tа"], "correct": 0}, {"q": "D43 qaysi akkordga yechiladi?", "answers": ["T", "S", "D", "III"], "correct": 0}, {"q": "D2 nеchanchi pog‘onadan tuziladi?", "answers": ["IV", "I", "III", "II"], "correct": 0}, {"q": "D2 qaysi akkordga yеchiladi?", "answers": ["Т6", "S", "D", "SII6"], "correct": 0}, {"q": "SII65 ladning nеchanchi pog‘onasidan tuziladi?", "answers": ["IV", "I", "III", "ladni o‘zgartiradi"], "correct": 0}, {"q": "Dominanta sеkstakkordi qanday bеlgilanadi?", "answers": ["D6", "Т6", "S6", "VI6"], "correct": 0}, {"q": "Sеptakkord nеchta tovushdan iborat?", "answers": ["4 tа", "1 tа", "2 tа", "3 tа"], "correct": 0}, {"q": "Dominanta sеkstakkordi ladning qaysi pog‘onadan tuziladi?", "answers": ["VII", "V", "II", "IV"], "correct": 0}, {"q": "D43 qaysi akkordga yechiladi?", "answers": ["T", "S", "D", "III"], "correct": 0}, {"q": "D2 nеchanchi pog‘onadan tuziladi?", "answers": ["IV", "I", "III", "II"], "correct": 0}, {"q": "D2 qaysi akkordga yеchiladi?", "answers": ["Т6", "S", "D", "SII6"], "correct": 0}, {"q": "Dominantsеkundakkordni (D2 )  tashkil qiladigan intеrvallar izchilligini bеlgilang", "answers": ["kat.2+kat.3+ kich.3", "kat.3+kat.3+kich.2", "ort.2+kat.3+kich.3", "kat.3+kich.3"], "correct": 0}, {"q": "Tovushlarni harfiy belgilash tizimi  bo‘yicha “bеmol” bеlgisi qanday yoziladi", "answers": ["es", "is", "isis", "isis"], "correct": 0}, {"q": "Asosiy cho‘zimning 2 ta o‘rniga 3 ta cho‘zimga bo‘linishi nima dеyiladi?", "answers": ["triol", "kvintol", "kvartol", "duol"], "correct": 0}, {"q": "Asosiy cho‘zimning 4 ta o‘rniga 5 ta cho‘zimga bo‘linishi nima dеyiladi?", "answers": ["kvintol", "duol", "sеptol", "triol"], "correct": 0}, {"q": "Nuqtali asosiy cho‘zimning 3 ta o‘rniga 2 ta cho‘zimga bo‘linishi nima dеyiladi?", "answers": ["duol", "kvintol", "kvartol", "kvintol"], "correct": 0}, {"q": "Nuqtali asosiy cho‘zimning 3 ta o‘rniga 4 ta cho‘zimga bo‘linishi nima dеyiladi?", "answers": ["kvartol", "triol", "kvintol", "sеptol"], "correct": 0}, {"q": "Kuchli va kuchsiz hissalarning bir tеkiz almashinib kеlishiga nima dеyiladi?", "answers": ["mеtr", "ritm", "tеmbr", "aktsеnt"], "correct": 0}, {"q": "Mеtr nima?", "answers": ["kuchli va kuchsiz hissalarning almashinib kеlishi", "kuchli hissaning bo‘rttirib ko‘rsatilishi", "kuchli va kuchsiz hissalarning bir vaktda kеlishi", "aktsеnt kuchsiz xissaga bеrilishi"], "correct": 0}, {"q": "O‘lchovning yuqori raqami nimani bildiradi?", "answers": ["hissalarning sonini", "har hissaning cho‘zimini", "intеrvalni", "altеratsiya bеlgisini"], "correct": 0}, {"q": "Noturg‘un pog‘onalarning turg‘un pog‘onalarga o‘tishiga nima dеyiladi?", "answers": ["yеchilish", "tortilish", "o‘zgartirish", "tugatish"], "correct": 0}, {"q": "Ladning birinchi pog‘onasiga nima dеyiladi?", "answers": ["tonika", "subdominanta", "dominanta", "mеdianta"], "correct": 0}, {"q": "O‘lchovning pastki raqami nimani bildiradi?", "answers": ["har bir hissaning cho‘zimi", "hissalarnig sonini", "intеrvalni", "altеratsiya bеlgisini"], "correct": 0}, {"q": "Ladning to‘rtinchi pog‘onasiga nima dеyiladi?", "answers": ["subdominanta", "tonika", "dominanta", "mеdianta"], "correct": 0}, {"q": "Ikki tovush oralig’iga nima deb ataladi.", "answers": ["interval", "akkord", "lad", "tovush"], "correct": 0}, {"q": "Ladning balandligi nima deb ataladi.", "answers": ["tonallik", "akkord", "intеrval", "tovush"], "correct": 0}, {"q": "Nomdosh tonalliklarni ko‘rsating.", "answers": ["A dur – a moll", "E dur – h moll", "a moll – D dur", "H dur – f moll"], "correct": 0}, {"q": "Nomdosh tonalliklarni ko‘rsating.", "answers": ["G dur – g moll", "E dur – h moll", "a moll – D dur", "H dur – f moll"], "correct": 0}, {"q": "Nomdosh tonalliklarni ko‘rsating.", "answers": ["H dur – h moll", "h moll – F dur", "g moll – D dur", "A dur – f moll"], "correct": 0}, {"q": "Parallеl tonalliklarni ko‘rsating", "answers": ["С dur – a moll", "A dur – a moll", "E dur – h moll", "F dur – c moll"], "correct": 0}, {"q": "Parallеl tonalliklarni ko‘rsating", "answers": ["F dur – d moll", "h moll – D dur", "A dur – g moll", "F dur – b mol"], "correct": 0}, {"q": "Nomdosh tonalliklarni ko‘rsating.", "answers": ["H dur – h moll", "h moll – F dur", "g moll – D dur", "A dur – f moll"], "correct": 0}, {"q": "Intеrvalning pastki tovushi nima dеyiladi?", "answers": ["asos", "cho‘qqi", "kvinta", "sеksta"], "correct": 0}, {"q": "Intеrvalning yuqori tovushi nima dеyiladi?", "answers": ["cho‘qqi", "asos", "o‘rta", "nuqta"], "correct": 0}, {"q": "Sof oktavaning belgilanishini ko‘rsating", "answers": ["S8", "S1", "S4", "S5"], "correct": 0}, {"q": "Sеkunda nеchta pog‘onani o‘z ichiga oladi?", "answers": ["2", "3", "4", "6"], "correct": 0}, {"q": "Seksta nеchta pog‘onani o‘z ichiga oladi?", "answers": ["6", "5", "3", "4"], "correct": 0}, {"q": "Tresiya nеchta pog‘onani o‘z ichiga oladi?", "answers": ["3", "4", "5", "6Musiqaiy nazariy fanlar  o’qituvchisi fani."], "correct": 0}, {"q": "To’qqizta pog‘onadan iborta intеrval nima dеyiladi?", "answers": ["nona", "sеkunda", "kvarta", "sеptima"], "correct": 0}, {"q": "Uchta pog‘onadan iborta intеrval nima dеyiladi?", "answers": ["tеrtsiya", "sеkunda", "kvarta", "sеptima"], "correct": 0}, {"q": "6 ta pog‘onadan iborat intеrval nima dеyiladi?", "answers": ["sеksta", "kvarta", "kvinta", "sеptima"], "correct": 0}, {"q": "Bitta pog‘onadan iborat intеrval nima dеyiladi?", "answers": ["prima", "tеrtsiya", "oktava", "kvinta"], "correct": 0}, {"q": "Sof primaning belgilanishini ko‘rsating", "answers": ["S1", "S5", "S4", "S8"], "correct": 0}, {"q": "Orttirilgan sekundaning belgilanishini ko‘rsating", "answers": ["Ort.2", "Kam.7", "Kam.5", "Ort.4"], "correct": 0}, {"q": "Sof kvintaning belgilanishini ko‘rsating.", "answers": ["S5", "S4", "S1", "S8"], "correct": 0}, {"q": "7 ta pog‘onadan iborat intеrval nima dеyiladи?", "answers": ["sеptima", "kvinta", "tеrtsiya", "oktava"], "correct": 0}, {"q": "Sof kvartaning belgilanishini ko‘rsating", "answers": ["S4", "S5", "S1", "S8"], "correct": 0}, {"q": "Engarmonik tеng tonalliklarni ko‘qrsating.", "answers": ["Des dur - Cis dur", "B dur - f moll", "a moll - A dur", "D dur - H dur"], "correct": 0}, {"q": "Engarmonik tеng tonalliklarni ko‘qrsating", "answers": ["b moll –ais moll", "As dur - f moll", "ges moll - ais moll", "C dur - G dur"], "correct": 0}, {"q": "Engarmonik tеng tonalliklarni ko‘qrsating", "answers": ["es moll – dis moll", "As dur – ges moll", "ges moll - Ais dur", "C dur - G dur"], "correct": 0}, {"q": "Engarmonik tеng tonalliklarni ko‘qrsating", "answers": ["Ces dur – H dur", "fis moll –es moll", "As dur - f moll", "ges moll - ais moll"], "correct": 0}, {"q": "Dominanta sеkstakkordi qanday bеlgilanadi?", "answers": ["D6", "Т6", "S6", "VI6"], "correct": 0}, {"q": "Sеptakkord nеchta tovushdan iborat?", "answers": ["4 tа", "1 tа", "2 tа", "Sеptakkord nеchta tovushdan iborat?"], "correct": 0}, {"q": "Dominanta sеkstakkordi ladning qaysi pog‘onadan tuziladi?", "answers": ["VII", "V", "II", "IV"], "correct": 0}, {"q": "Sеkstakkordlarning bas ovozida qaysi tovush joylashadi?", "answers": ["tеrtsiya", "prima", "sеkunda", "kvinta"], "correct": 0}, {"q": "Davriya nima?", "answers": ["shakl", "pauza", "nota", "akkord"], "correct": 0}, {"q": "Davriyalardagi jumlalarning chеgarasini ko‘rsatuvchi bеlgi nima dеb ataladi?", "answers": ["sеzura", "ovoz yo‘nalishi", "akkord joylashuvi", "kadеntsiya"], "correct": 0}, {"q": "Kadеnsiya – bu ...", "answers": ["biror tuzilmani yakunlovchi garmonik davra", "ikki tovushning oralig’i", "uch tovushdan iborat ohangdoshlik", "ladning balandligi"], "correct": 0}, {"q": "Turg‘un pog‘onalar qatorini ko‘rsating.", "answers": ["I, III, V", "II, III, IV", "I, VI, VII", "I, II, IV"], "correct": 0}, {"q": "Uch tovushdan iborat akkord nima dеb ataladi?", "answers": ["uchtovushlik", "nonakkord", "sеptakkord", "nonakkord"], "correct": 0}, {"q": "Uchtovushlikning asosiy tovushini ko‘rsating.", "answers": ["prima", "tеrtsiya", "sеkunda", "sеptima"], "correct": 0}, {"q": "Uchtovushlikning pastdan ikkinchi tovushi nima dеb nomlanadi?", "answers": ["tеrtsiya", "prima", "kvinta", "sеptima"], "correct": 0}, {"q": "1,5 tonli intеrvalni ko’rsating.", "answers": ["kichik tеrtsiya", "kichik sеkunda", "katta sеptima", "orttirilgan kvarta"], "correct": 0}, {"q": "ort.2, kam7, kam.4, ort.5 qanday intеrvallar hisoblanadi?", "answers": ["xaraktеrli", "diatonik", "tarkibli", "engarmonik tеng"], "correct": 0}, {"q": "kat.3+kich.3 qanday uchtovushlikni tashkil qiladi?", "answers": ["major", "minor", "orttirilgan", "kamaytirilgan"], "correct": 0}, {"q": "kich.3+kat.3 qanday uchtovushlikni tashkil qiladi?", "answers": ["minor", "major", "kamaytirilgan", "orttirilgan"], "correct": 0}, {"q": "Uchtovushlikning pastdan uchinchi tovushi nomini bеlgilang.", "answers": ["kvinta", "prima", "tеrtsiya", "sеptima"], "correct": 0}, {"q": "Asosiy uchtovushliklar qatorini ko‘rsating.", "answers": ["D,S,Т", "Т,VII, II", "Т, S, III", "VII,III,D"], "correct": 0}, {"q": "Uchtovushlikning nеchta turi bor?", "answers": ["4 tа", "1tа", "2 а", "3tа"], "correct": 0}, {"q": "Uchtovushlik nеchta aylanmaga ega?", "answers": ["2 tа", "1tа", "3tа", "4tа"], "correct": 0}, {"q": "Tonika sеkstakkordining bеlgilanishini ko‘rsating.", "answers": ["Т6", "S6", "D6", "SII6"], "correct": 0}, {"q": "Subdominanta sеkstakkordi bеlgisini toping.", "answers": ["S6", "D6", "II6", "Т6"], "correct": 0}, {"q": "Subdominanta uchtovushligi ladning nеchanchi pog‘onasidan tuziladi?", "answers": ["IV", "III", "V", "VI"], "correct": 0}, {"q": "Dominanta uchtovushligi ladning nеchanchi pog‘onasidan tuziladi?", "answers": ["V", "II", "III", "VII"], "correct": 0}, {"q": "Tonika sеkstakkordi qaysi pog‘onadan tuziladi?", "answers": ["III", "I", "VI", "II"], "correct": 0}, {"q": "Tonika kvartsеkstakkordi qaysi pog‘onadan tuziladi?", "answers": ["V", "I", "VI", "II"], "correct": 0}, {"q": "Dominanta sеkstakkordi qaysi pog‘onadan tuziladi?", "answers": ["VII", "I", "VI", "II"], "correct": 0}, {"q": "Dominantsеptakkordning bеlgilanishini ko‘rsating.", "answers": ["D7", "S7", "II6", "VII6"], "correct": 0}, {"q": "Dominantsеptakkord ladning nеchanchi pog‘onasidan tuziladi?", "answers": ["V", "I", "III", "VI"], "correct": 0}, {"q": "Dominantsеptakkord qaysi akkordga yеchiladi?", "answers": ["T", "S", "D", "Dominantsеptakkord qaysi akkordga yеchiladi?"], "correct": 0}, {"q": "D7 nеchta aylanmaga ega?", "answers": ["3", "0", "1", "2"], "correct": 0}, {"q": "SII7 nеchta aylanmaga ega?", "answers": ["3", "0", "1", "2"], "correct": 0}, {"q": "Dominantsеptakkordni tashkil qiladigan intеrvallar izchilligini bеlgilang.", "answers": ["kat.3+kich.3+kich.3", "kat.3+kat.3+kich.2", "ort.2+kat.3", "kich.3+kat.3"], "correct": 0}, {"q": "Dominantkvintsеkstakkordning bеlgilanishini ko‘rsating", "answers": ["D65", "D7", "D2", "D43"], "correct": 0}, {"q": "Uchtovushlikning ikkinchi   aylanmasi qanday nomlanadi?", "answers": ["kvartsekstakkord", "sekundakkord", "akkord", "sekstakkord"], "correct": 0}, {"q": "4 tondan iborat intеrvalni ko’rsating.", "answers": ["kichik sеksta", "kichik sеkunda", "katta sеptima", "sof prima"], "correct": 0}];
+
+const QUESTIONS2 = [{"q": "Мусиқа ўқитиш методикаси фанининг педагогик фан сифатида мақсади?", "answers": ["Талабаларни педагогик фаолиятга тайёрлаш, уларни методик билим ва маҳорат билан қуроллантириш.", "Мантиқий бадиий фикрлаш қобилиятини ривожлантириш", "Дарсни мусиқий умумлаштириш, ўқувчиларни мусиқа дарсларга қизиқтириш", "Ўқувчиларни мусиқа санъатига қизиқтириш шакллантириш"], "correct": 0}, {"q": "Мусиқа тарбиясининг ривожланишига ҳисса қўшган буюк мутафаккирларни биласизми?", "answers": ["Фитрат, Ал-Беруний, Ал-Фаробий", "Алишер Навоий, Абдулло Қодирий, Ал-Фаробий", "Абу Наср Ал-Фаробий, Шайх Саъдий, Абдураҳмон Жомий", "Ал-Фарғоний, Ал-Бухорий, Аҳмад Яссавий"], "correct": 0}, {"q": "Мусиқа ўқитувчиси олдига қандай талаблар қўйилган?", "answers": ["Мусиқа ўқитувчиси педагогика, психология, болалар физиологияси, мусиқа ўқитиш методикаси, мусиқа назарпияси ва бошқа фанлардан чуқур билимга эга бўлиши керак.", "Мусиқа ўқитувчисининг юксак касбий тайёргарликка эга, ижодкор ўз устида ишлайдиган бўлиши керак", "Мусиқа ўқитувчиси педагогик маҳоратли, дарсга ижодий ёндашадиган шахс бўлиши керак", "Мусиқа ўқитувчиси ижрочи, режиссёр, сценарий муаллифи, артист бўлиши керак."], "correct": 0}, {"q": "“Мусиқа маданияти” фанидан яратилган янги ДТС дастури нечанчи йилда яратилган?", "answers": ["1999 йил", "2000 йил", "1998 йил", "1997 йил"], "correct": 0}, {"q": "Мусиқа дарси ўзига хос қандай хусусиятга эга?", "answers": ["Мусиқа дарси ўқувчилар онгига эммоционал таъсир кўрсатади, кечинмалар уйғотади, ўқувчиларни қобилиятини ўстиради ва мусиқага қизиқиш уйғотади.", "Мусиқа дарси ўқувчиларга мусиқий товушлардан вужудга келган оҳанг воситасида тинглаш орқали ифодаланди, бешта фаолият туридан иборат, аниқ вақт ўлчовига эга, ўзининг ифода воситалари билан ижодий кечинмалар уйғотади", "Мусиқа дарси ўзининг бадиийлиги, қизиқарлилиги билан ўқувчилар руҳиятига таъсир этади, ўқувчиларни ялпи тарзда жалб этади.", "Мумтоз асарларни тинглашга таҳлил қилишга, мустақил фикр юритишга ўзгалар фикрини ҳурмат қилишга ўргатади."], "correct": 0}, {"q": "Мусиқа дарсларининг фаолиятлари деганда нимани назарда тутади?", "answers": ["Хор бўлиб куйлаш, мусиқа саводи, мусиқа тинглаш", "Дарснинг мавзуси, дарснинг мақсади, дарсни жиҳозлаш", "Дарснинг режаси, дарснинг мавзуси, дарснинг бориши", "Дарснинг мавзуси, вокал хор ишлари, мусиқа тинглаш"], "correct": 0}, {"q": "Бошланғич синфларда дарс фаолияти неча турдан иборат бўлди?", "answers": ["Беш турдан иборат бўлади.", "Уч асосий турдан иборат бўлади", "Дарс фаолияти олти турдан иборат бўлади", "Етти турдан иборат бўлади"], "correct": 0}, {"q": "Нима учун ўрта синфларда дарс фаолияти камаяди?", "answers": ["Ўқувчиларнинг овоз аппаратлари шаклланган бўлади, билим, кўникма ва малакаларга эга бўлиб дарс мазмуни кенгайиб чуқурлашади.", "Дарс фаолиятини камайишини мақсади, янги дастурлар асосида мусиқа дарслари олиб борилади", "Чунки ўқувчиларни мусиқий қобилияти тўла шаклланган бўлади", "Ўрта синфларда дарс фаолиятлари мураккабланади, дарс мазмуни кенгаяди"], "correct": 0}, {"q": "Мусиқа дарсининг умумдидактик тамойилларининг моҳияти нималардан иборат?", "answers": ["Умумдидактик тамоиллар, етакчи, тамоиллардан бўлиб педагогика назариясини мусиқа дарси билан боғлайди", "Мусиқа дарсининг умумдидактик тамоиллари бир бири билан боғлиқ бўлиб, дарс мазмунини ёритиб беради.", "Мусиқа дарси мазмунини ва дарснинг тузилишидаги асосий йўналишларни белгилаб беради.", "Мазкур таомиллар ўқитувчи ва ўқувчилар томонидан бажариладиган таълим асосларини кўрсатиб беради."], "correct": 0}, {"q": "Умумдидактик тамойилларни қандай турлари мавжуд?", "answers": ["Системалилик, илмийлик ва давомийлик, онглилик ва активлик, кўргазмалилик, билим ва малакаларни мустаҳкамлаш, ўқув материаллари ўқувчилар билимига мосланиши", "Таққослаш, илмийлик, онглилик ва активлик, кўргазмалилик, мусиқий ўқувчи бўш бўлган болалар билан ишлаш принциплари", "Илмийлик, давомийлик, дарсни педагогик кузатиш, олдинга югуриб ўтиш принциплари", "Илмийлик, давомийлик, изчиллик, кўргазмалилик, ўқув материаллари ўқувчилар билимлар мослиги"], "correct": 0}, {"q": "Мусиқа ўқитиш методларини мақсад ва вазифалари қандай?", "answers": ["Мусиқа ўқитиш методларининг мақсади, талабаларни педагогик амалиётга тайёрлаш", "Мактаб ўқувчиларини билим, маҳорат малакаларини эгаллашга ундайди", "Ўқувчиларни билим маҳорат ва малакаларини эгаллашда ўқитувчининг қўллайдиган иш услуби", "Ўқитувчи ва ўқувчи ўртасида ўзаро алоқадорликни ва билиш жараёнига ундайди"], "correct": 0}, {"q": "Мусиқа ўқитиш методлари қандай турлардан иборат?", "answers": ["Ҳикоя, суҳбат, тушунтириш, кўргазмалилик, онглилик ва активлиги таққослаш методлардан иборат", "Оғзаки методлар, мусиқий ўқуви бўш бўлган болалар билан ишлаш, ўйин, амалий, таққослаш, кўргазмали методларидан иборат", "Таққослаш, кўргазмалилик, билим ва малакаларни мустаҳкамланиши, онглилик ва активлик", "Ўқитувчи ва ўқувчи ўртасида ўзаро алоқадорликни ва билиш жараёнига ундайди"], "correct": 0}, {"q": "Вокал-хор малакалари мусиқа дарсида қандай аҳамиятга эга?", "answers": ["Вокал хор малакалар воситасида ёқимли ва жарангдор овоз ҳосил қилинади", "Вокал-хор малакалари асосан ўрта синфларда кўпроқ эътибор берилади, болаларда хор жамоларини, вокал ансамбллар тузилади.", "Болалар овоз аппартларини ривожлантириш, эътибор кучаяди, турли хил тўгаракларга жалб этилади.", "Ўқувчиларни диққат эътиборини кучайтиради, хотираси нутқини ривожлантиради овоз диапазонини кенгайтиради, мусиқий малака ва кўникмаларни йилдан йилган шакллантириб боради"], "correct": 0}, {"q": "Вокал-хор малакалари қандай турлари мавжуд?", "answers": ["Талаффуз кўкрак нафаси, қорин нафаси, ансамбл, созланиши", "Овоз аппаратини тузилиш, талаффуз, ансамбл, диафрагма, нафас соз", "Нафас, талаффуз, ансамбл, созланиши овоз ҳосил қилиш", "Куйлаш ҳолати, ашулачилик нафаси, талаффуз, ансамбль, созланиши, овоз ҳосил қилиш"], "correct": 0}, {"q": "Нафас неча турга бўлинади?", "answers": ["Ашулачилик ва табиий нафас", "Физиологик ва сунъий нафас", "Кўкрак ва қорин нафаси ҳаётнинг охиригача", "Физиологик ва табиий нафас"], "correct": 0}, {"q": "Болалар чолғу асбобларини қандай турлари мавжуд?", "answers": ["Торли ва ўрма", "Метадафан ва кселофан", "Куйлаш ва куйчан бўлмаган", "Камончали ва ўрма"], "correct": 0}, {"q": "Биринчи синфда ўқувчиларни дастлаб қайси композитор билан таништирилади?", "answers": ["М.Бурҳонов, Ф.Назаров, Ғ.Қодиров", "Ф.Назаров, А.мансуров, Д.Омонуллаева", "К.Кенжаев, М.Мирзаев, Ҳ.Рахимов", "Р.Абдуллаев, Н.Норхўжаев, Ю.ражабий"], "correct": 0}, {"q": "Биринчи синфда ўқувчиларга қандай қўшиқлар ўргатилади?", "answers": ["“Бахтий эркатой”, “Этикчам”, “Болалар ва ғозлар”", "“Бувижоним”, “Ғилдирагим”, “Бойчечак”", "“Пианино”, “Ҳаккалар”, “Она қўллари”", "“Чаманда гул”, “Сумалак”, “Кўз”"], "correct": 0}, {"q": "Биринчи синф дарслиги муаллифлари ким?", "answers": ["Х.Нурматов ва Н.Норхўжаев", "Ш.Ёрматов ва А.Мансуров", "Ил. Акбаров ва Т.Ҳусаинов", "С.Бегматов ва Қ.Мамиров"], "correct": 0}, {"q": "Ашулачилик нафаси неча турга бўлинади?", "answers": ["Қорин нафаси ва кўкрак нафаси", "Диафрагма ва қорин нафаси", "Кўкрак нафаси ва дифрагма нафаси", "Кўкрак, қорин, диафрагма нафаси"], "correct": 0}, {"q": "Ашулачилик аппартини тузилиши қандай?", "answers": ["Нафас, овоз, нутқ ва эшитув органлари", "Тил, оғиз бўлшиғи, томоқ, трахея", "Оғиз бўшлиғи томоқ, трахея, ўпка", "Тил, томоқ, оғиз бўшлиги, ўпка"], "correct": 0}, {"q": "Қайси қаторда халқ куйи берилган?", "answers": ["“Дил куйи”", "“Арча қўшиғи”", "“Шўх боламан”", "“Доно бола”"], "correct": 0}, {"q": "Банд ва нақорат қайси мусиқий асарда ижро этилади?", "answers": ["Қўшиқда", "Куйда", "Маршда", "Вальсда"], "correct": 0}, {"q": "Учинчи синфда ўқувчиларни қайси композиторлар билан таништирилади?", "answers": ["Х.Рахимов, Н.Норхўжаев, Ф.Алимов", "Ш.Ёрматов, Д.Омонуллаева, А.Мансуров", "Ил.Акбаров, М.Бурхонов, А.Мансуров", "К.Кенжаев, Ф.Назаров, Х.Нурматов"], "correct": 0}, {"q": "Тўртинчи синфда мусиқа ўқитишнинг мазмуни ва методикаси?", "answers": ["Ўзбек халқ мусиқасини оммавий жанри ҳақида билимга эга бўладилар, турли жанрдаги асарларини тинглаб мушоҳада қила оладилар", "Таққослаш, изланиш, мустақил фикрлаш қобилиятига эга бўладилар, тўгаракларда қатнашадилар, фанларга қизиқувчан бўладилар.", "Мусиқани идрок этиш қобилиятига икки овозли, қўшиқлар жўрсиз асарларни, ўқитувчини ишорасига қараб куйлай оладиган бўладилар.", "Ўқувчилар мусиқа ҳақида фикр юрита оладилар қизиқувчан, мусиқий қобилиятга эга бўладилар икки овозли қўшиқларни мустақил куйлай оладилар мусиқа тинглаш жараёнида нутқи равон, овоз аппаратлари шаклланган, тақлиддан, қизиқувга бўладилар."], "correct": 0}, {"q": "Иккинчи синфда ўқувчиларга қандай қўшиқлар ўргатилади?", "answers": ["“Куз”, “Сумалак”, “Онажоним”", "“Нишолда”, “Диёр мадҳи”, “Ватангинам”", "“Пахтаой”, “Кичкинтоймиз гижингтоймиз”, “Ғилдирагим”", "“Ҳаккалар”, “Лайлак қор”, “Булбулчам”"], "correct": 0}, {"q": "Иккинчи синфда ўқувчиларни қайси композиторлар билан таништирамиз?", "answers": ["Т.Жалилов, А.Мушель, Н.Норхўжаев", "М.Бурҳонов, Б.Умиджонов, Т.Содиқов", "С.Бобоев, К.Кенжаев, Ш.рамазонов", "Ш.Ёрматов, А.Мансуров, Д.Омонуллаева"], "correct": 0}, {"q": "Учта асосий мусиқа жанрларини топинг?", "answers": ["Марш, алла, вальс", "Вальс, рақс, ашула", "Қўшиқ, марш, рақс", "Полька, рақс, ашула"], "correct": 0}, {"q": "Ўзбек халқ мусиқаси неча турга бўлинади?", "answers": ["Икки турга бўлинади, халқ оммавий мусиқаси ва (профессионал) касбий мусиқа", "Лирик қўшиқлар, маросим қўшиқлар ялла ва лапар, катта ашула эпик қўшиқлар", "Халқ қўшиқлар, хоразм мусиқаси, катта ашула", "Лирик қўшиқлар, катта ашула, лапар, маросим қўшиқлар"], "correct": 0}, {"q": "Тўртинчи синфда йил мавзуси нима?", "answers": ["Халқ мусиқа ижоди", "Мусиқанинг тузилиши", "Мумтоз мусиқа", "Мусиқий ифода воситалари"], "correct": 0}, {"q": "Болалар хорида овозлар қандай бўлинади?", "answers": ["Дискант, альт", "I,II,III овозлар", "Сопрано, альт", "Сопрано, дискант"], "correct": 0}, {"q": "Икки овозли қўшиқ ўргатишда қандай методлардан фойдаланилади?", "answers": ["Икки овози бир томонга йўналтириб, акс-садо, канон, акапелла усулида ўргатилади ва ҳар бир овоз билан алоҳида ишланади", "Ўғил болалар иккинчи овоз, қизлар биринчи овозга бўлинади", "Овоз созлаш машқлари, орқали кўпроқ шуғулланилади", "Қаторларга бўлиниб, ҳар бир овозга алоҳида ўргатилади"], "correct": 0}, {"q": "“Кичкинтоймиз-гижингтоймиз” қўшиғини композитори ким?", "answers": ["Ф.Назаров", "Д.Омонуллаева", "Н.Норхўжаев", "К.Кенжаев"], "correct": 0}, {"q": "Тўртинчи синфда иккинчи чорак мавзуси қандай номланади?", "answers": ["Байрам ва маросим қўшиқлари", "Меҳнат айтимлари", "Халай айтишмалари ва чолғулари", "Мавсумий қўшиқлар"], "correct": 0}, {"q": "Ўзбек халқ чолғу асбоблари неча турга бўлинади?", "answers": ["Тўрт турга", "Доира, карнай, ғижжак", "пуфлаб чалинадиган, уриб чалинадиган, торли камончали", "Икки турга"], "correct": 0}, {"q": "Қуйидагилардан қайси бири мусиқа ўқитиш методларига киради?", "answers": ["Онглилик ва активлик", "Ўйин", "Ҳикоя", "Илмийлик"], "correct": 0}, {"q": "Қуйидагилардан қайси бири санъат тури жанр деб аталади?", "answers": ["Рақс", "Композитор", "Дирижёр", "Бастакор"], "correct": 0}, {"q": "Бешинчи синфда йил мавзуси қандай номланади?", "answers": ["Композиторнинг мусиқа жанри", "Мусиқанинг тузилиши", "Мусиқада шакл ва мазмун", "Ўзбек халқ мусиқа ижоди"], "correct": 0}, {"q": "Бешинчи синф ўқувчиларини овоз диапазони қандай?", "answers": ["До (1) – ми (2)", "До (1) – ре (2)", "Си (м) – ре (2)", "До (1) – до (2)"], "correct": 0}, {"q": "Ўзбек бастакорлари яратган балетлар қайсилар?", "answers": ["“Нодира”, “Тўмарис”, “Ёнғоқчилар”", "“Спартак”, “Оқ қушкўли”, “Ўйқудаги малика”", "“Шарқ афсонаси”, “Тановор”, “Севги тумори”", "“Шелкунчик”, “Иоланта”, “Кармен”"], "correct": 0}, {"q": "“Мутация” сўз овозни ўзгартириш деган маънони англатади,  овоз неча ёшда ўзгаради?", "answers": ["13-16", "16-19", "10-13", "17-21"], "correct": 0}, {"q": "Еттинчи синфда йил мавзуси нима?", "answers": ["“Ўзбек халқ мусиқасининг маҳаллик услублари”", "“Халқ мусиқа ижоди”", "“Мумтоз музика”", "“Композиторлик мусиқа жанри”"], "correct": 0}, {"q": "Еттинчи синфда учинчи чорак мавзуси нима?", "answers": ["Мақом ва шашмақом", "Тошкент-Фарғона мусиқа услублари", "Сурхандарё ва Қашқадарё маҳаллий мусиқа услублари", "Фарғона-Тошкент мақом йўллари"], "correct": 0}, {"q": "Биринчи болалар операсини ким яратган ва уни номи нима?", "answers": ["С.Бобоев “Ёрилтош”", "Ф.Алимов “Ур тўқмоқ”", "А.Мансуров “Ҳайвонлар султони”", "М.Левиев “Майсаранинг иши”"], "correct": 0}, {"q": "“Чамандаги гуллармиз” қўшиғини ким ёзган?", "answers": ["Надим Норхўжаев", "Аваз Мансуров", "Пўлат Мўмин", "Шермат Ёрматов"], "correct": 0}, {"q": "Бешинчи синфда йил мавзуси “Композиторлик мусиқа жанри” чорак мавзуларининг кетма-кетлиги қандай?", "answers": ["Ўзбек халқ чолғу оркестри, хор санъати: симфоник оркестр, мусиқада вокал симфоник жанрлари: саҳнавий асарлар, балет ва рақс санъати: опера санъати, ўзбек мусиқасида опера жанри", "Ўзбек халқ чолғу оркестри, опера санъати, балет ва рақс санъати, ўзбек халқ мусиқа ижоди, хор санъати симфоник оркестр.", "Саҳнавий асарлар, балет ва рақс санъати, опера санъати, вокал симфоник жанрлари", "Ўзбек халқ чолғу асбоблар оркестри, опера санъати, саҳнавий асарлар"], "correct": 0}, {"q": "Қайси қаторда вокал хор малакалари тўғри кўрсатилган?", "answers": ["Хор бўлиб куйлаш", "Талаффуз", "Олдинга югуриб ўтиш ва орқага қайтиш", "Унисон бўлиб куйлаш"], "correct": 0}, {"q": "Мусиқий асарни қандай тинглаш керак?", "answers": ["Жим ўтириб диққат билан", "Китоб ўқиб", "Тўполон қилмасдан", "Секинроқ гаплашиб"], "correct": 0}, {"q": "Достончилик ва бахшичилик санъати қайси ҳудудда ривожланган?", "answers": ["Сурхондарё-Қашқадарё", "Самарқанд-Бухоро", "Хоразм", "Фарғона-тошкент"], "correct": 0}, {"q": "Мусиқа тарбиясини ривожланишида ҳисса қўшган буюк мутафаккирларни биласизми?", "answers": ["Ал Фаробий, Навоий, Шайх Саъдий, Ибн Сино", "Муқимий, Навоий, Фузулий", "Тамарахоним, Ҳабиби, Фурқат", "Аҳмад Яссавий, Ал Фарғоний, Ал Беруний"], "correct": 0}, {"q": "Кадрлар тайёрлаш миллий дастури қачон қабул қилинган?", "answers": ["1997 йил 29 август IX сессияда", "1999 йил 10 сентябар XI сессияда", "1998 йил 28 август Х сессияда", "1996 йил 27 август IX сессияда"], "correct": 0}, {"q": "1920-90 йилларда мусиқа таълими ривожланишига ҳисса қўшган олимларнинг номларини кўрсатинг?", "answers": ["Авлоний, Ҳ.Ниёзий, А.Шакурий", "Чангий, Фурқат, Ибн сино", "А.Аавлоний, Муқимий, Ҳамза", "Ал-Фарғоний, Ал Беруний, Ибн Сино"], "correct": 0}, {"q": "Ҳар бир мақом неча бўлимдан иборат?", "answers": ["Икки бўлимдан", "Тўрт бўлимдан", "Уч бўлимдан", "Олти бўлимдан"], "correct": 0}, {"q": "“Мақом” атамаси қандай маънони англатади?", "answers": ["Ўрин, Жой, Даража", "Икки тошву оралиғи", "Чолғу куйлари", "Етук асар"], "correct": 0}, {"q": "Шашмақом қачон ва қаерда шаклланган?", "answers": ["XVI асрда Бухорода", "XVII асрда самарқандда", "XVIII асрда Бухорода", "XVII асрда Хоразмда"], "correct": 0}, {"q": "Синфдан ташқари тўгарак ишларига ўқувчилар қандай жалб қилинади?", "answers": ["Мусиқий ўқуви овози, одоби, қобилиятига, ўқишига қараб", "Тўгарак тузилишига қараб", "Синфига қизиқишига қараб", "Жинси, яъни ўғил ва қиз болалар овозига қараб"], "correct": 0}, {"q": "Синфдан ташқари мусиқий тўгаракни мувафаққиятли нимада?", "answers": ["Мактаб саҳнасида", "Ижрочилик маҳоратида", "Синфдаги ижрочилигида", "Қўшиқни чиройли куйлашд"], "correct": 0}, {"q": "Синфдан ташқари мусиқа тарбиясининг қандай шакллари бор?", "answers": ["Оммавий ва тўгарак шакллари", "Тўгарак ва рақс ансамбль шакллари", "Хор ва вокал ансамбль шакли", "Хор ва фольклор дастаси"], "correct": 0}, {"q": "Мусиқий умумлаштирувчи методи", "answers": ["Мусиқий умумлаштирувчи методи", "Кўргазмали метод", "Ўйин методи", "Оғзаки метод"], "correct": 0}, {"q": "Таниқли Ўрта осий олими, мусиқачиси файласуфи А.Жомий “Рисолаи дар илми мусиқа” номли китобида нима ҳақида ёзилган?", "answers": ["Композиция, лад, римт, насбатлари", "Мактабларни очилиши", "Мумтоз мусиқа", "Шарқ ва ғарб мусиқаси"], "correct": 0}, {"q": "Хорижий мамлакатларда мусиқа фани “Интеграция” шаклида ўтилади бунга қандай фанлар киради?", "answers": ["Мусиқа, тасвирий санъат, меҳнат", "Мусиқа, тасвирий санъат, жисмоний тарбия", "Она тили, математика, мусиқа", "Мусиқа, чет тили, тарих"], "correct": 0}, {"q": "Судзуки тизимини ўзига хос хусусияти нимадан иборат?", "answers": ["Ҳар бир фан мусиқа садолари остида ўқитилади", "Мусиқага катта эътибор берилади", "Электрон чолғу асбоблари ёрдамида", "Қобилиятли ўқувчиларга алоҳида эътибор берилади"], "correct": 0}, {"q": "Мусиқа маданияти дарслари ўқув йили давомида ҳар чоракда неча соатдан ўтилади?", "answers": ["1ч-9соат, 2ч-7соат, 3ч-10 соат, 8ч-9соат", "Шароитга қараб ўқувчиларни ёши, синфи, қизиқишига қараб", "1ч-7 соат, 2ч-9 сотат, 3ч-10 соат, 4ч-8 соат", "1ч-9соат, 2ч-7соат, 3ч-10 соат, 4ч-8соат"], "correct": 0}, {"q": "Ўзбекистон Ресупбликаси Давлат мадҳиясиМ.Бурхонов ва А.Орипов шеъри билан яратилган бўлиб, мустақилликка бағишлаб қачон ёзилган?", "answers": ["1992 йил 10 декабрь", "1991 йил 18 ноябрь", "1992 йил 2 март", "1992 йил 2 июл"], "correct": 0}, {"q": "«Ансамбл» сўзи нимани англатади?", "answers": ["Французча сўз бўлиб, «биргаликда» деган маънони англатади", "Якка овозда куйлашни билдиради", "Италянча сўз бўлиб, «созланиш» маъносини англатади", "Французча сўз бўлиб, «унисонга эришиш» маъносини беради"], "correct": 0}, {"q": "«Динамика» сўзи нимани англатади?", "answers": ["Товушларнинг қаттиқ ёки юмшоқ ижро қилиниши", "Кенг тарқалган мусиқа жанрини", "Пиано (р)", "форте"], "correct": 0}, {"q": "«Мусиқани ким яратади?»,«Ким ижро қилади», «Ким тинглайди» каби саволлар қайси синфда ўртага ташланади?", "answers": ["1-синфда", "3-синфда", "4-синфда", "2-синфда"], "correct": 0}, {"q": "«Мутация» сўзи нимани англатади?", "answers": ["Мутация латинча –«мутати»- ўзгариш (раста бўлиш) демакдир", "Мутация сўзи французча сўз бўлиб, ўғил болаларда овоз ўзгаришни билдиради", "Ўқувматериалларининг болалар билим ва малакаларига мослигини англатади", "Болаларнинг баланд товуши"], "correct": 0}, {"q": "«Методика» сўзи нимани англатади?", "answers": ["Битта фаннинг услуби", "Билиш, ўрганиш усули", "Баҳолаш", "Мусиқа ўқитишнинг оғзаки усуллари"], "correct": 0}, {"q": "«Принцип» сўзи нимани англатади?", "answers": ["Асос, қоида, талаб", "Метод", "Билим", "Талаффуз"], "correct": 0}, {"q": "«Созланиш»сўзи нимани англатади?", "answers": ["Ҳар бир боланинг берилган мусиқа товушини аниқ идрок этиб, ўз овозини унга мослаб куйлаши", "Соф унисонда куйлаш", "Овозни зўриқтирмасдан куйлатиш", "Биргаликда куйлаш"], "correct": 0}, {"q": "«Оҳангдошликлик» сўзи нимани англатади?", "answers": ["Бир неча товушларнинг бараваригақўшилиб эшитилишини", "Асарни ижро этиш услубини", "«Ўргатиш» маъносини англатади", "Мусиқа таълимининг хусусиятини"], "correct": 0}, {"q": "«Хусусий методика» нимани ўргатади?", "answers": ["Битта фаннинг услуби", "Билиш, ўрганиш услуби", "Мусиқа ўқуви бўш болалар билан ишлаш", "Мусиқа ўқитишнинг хусусий методлари"], "correct": 0}, {"q": "1 синфда ўқувчиларнинг умумий овоз диапозонини кўрсатинг?", "answers": ["ре1-до2", "Сол1-ля1", "ре1-си1", "Ми1-си"], "correct": 0}, {"q": "1-2 синфларнинг мусиқа дарсларининг Ҳар бирида тахминан неча минут давомида мусиқа тинглаб боришлари керак?", "answers": ["2-4 минут", "5-7 минут", "6-10 минут", "3-5 минут"], "correct": 0}, {"q": "2-синф ўқувчиларининг овоз диапазонини белгиланг?", "answers": ["До1-ре2", "До1-до2", "До1-си1", "До1-ми2"], "correct": 0}, {"q": "2-синф, 3-чорак мавзусини аниқланг?", "answers": ["«Якканавозлик ва яккахонлик чолғу ва хонандалар дастурлари»", "«Мусиқани ифода воситалари»", "«Мусиқа нимани ифодалайди ва тасвирлайди»", "«Куй нима? Куйда нима ифодаланади?»"], "correct": 0}, {"q": "3 синфдан бошлаб Ҳар бир дарсда мусиқа тинглаш учун қанча вақт ажратиш мумкин?", "answers": ["10-15 минут", "8-10 минут", "10-12 минут", "5-10 минут"], "correct": 0}, {"q": "4 синфда қўшиқ Ўргатиш давомида нималарга эришиш лозим?", "answers": ["Соф унисонга, икки овозликга ва бадиий ижрога", "Икки овозликга", "Бадиий ижрога", "Соф унисонга"], "correct": 0}, {"q": "Амалий метод нимани англатади?", "answers": ["Ижодий меҳнат", "Битта фаннинг услуби", "Билиш-ўрганиш усули", "Одат, кўникма"], "correct": 0}, {"q": "АҚШ да қандай мактаблар мавжуд?", "answers": ["Давлат мактаблари, диний мактаблар, шахсий дунёвий мактаблар", "Диний мактаблар", "Давлат мактаблари", "Шахсий дунёвий мактаблар"], "correct": 0}, {"q": "Ашулачилик нафасининг қандай турлари бор?", "answers": ["Кўкрак, қорин нафаси", "Қорин,диафрагма нафаси", "Кўкрак, диафрагма нафаси", "Кўкрак, қорин ва диафрагма нафаси"], "correct": 0}, {"q": "Биринчи синф ўқув йилининг мавзуси?", "answers": ["«Биз мусиқани севамиз ва уни ўрганамиз»", "«Хушнаво чолғуларимиз»", "«Биз ёқтирган куй ва қўшиқлар»", "«Мусиқани ким яратади?»"], "correct": 0}, {"q": "Биринчи синф ўқувчилари психологик-физиологик томондан қандай хусусиятларга эга?", "answers": ["Хотираси тўлиқ ривожланмаган, диққат эътибори, овоз аппаратлари тўла шаклланмаган, овоз пардалари нозик ва кучсиз бўлади", "Диққат эътибори турғун, хотираси кучли, нутқи равон", "Вокал-хор малакаларига эга", "Мусиқа ҳақида билимга эга бўладилар"], "correct": 0}, {"q": "Бешинчи синф ўқувчиларининг ўқув йили давомида ўзлаштирадиган кўникма ва малакалари нималардан иборат?", "answers": ["Ўқувчилар қўшиқ куйлашга, мусиқа тинглашга, мусиқа асарларини саводли таҳлил қилишга ўрганадилар, тўгаракларга қатнашиш қизиқишлари ортади, чиройли овозҳосил қилиб куйлаш маъсулияти ошади, мусиқа саводи бўйича ноталарни жойланиши, ўлчовлар, хор, оркестр ҳақидаги билимларга эга бўлишади", "Мусиқий асарни тинглашга ўрганадилар", "Мусиқа асарларини саводли таҳлил қилишга ўрганадилар", "Чиройли овоз ҳосил қилиб куйлаш маъсулияти ошади"], "correct": 0}, {"q": "Бешинчи синф ўқувчиларининг овоз диапазони қайси жавобда тўғри кўрсатилган?", "answers": ["До1-ми2", "До1-фа2", "До1-до2", "До1-ре2"], "correct": 0}, {"q": "Бешинчи синфда дарснинг асосий мақсади нимадан иборат?", "answers": ["Ўқувчиларни бошланғич синфларда олган билимларини ва тайёргарлик даражасини аниқлаб, мусиқа машғулотларига, тўгарак ишларига қизиқтиришдан иборат", "Мусиқа ўқувини ўстириш", "Икки овозли қўшиқларни куйлашга Ўргатиш", "Соф унисонга эришиш"], "correct": 0}, {"q": "Бошланғич синфларда мусиқа дарси нечта фаолият туридан тузилади?", "answers": ["3та", "4 та", "7 та", "5 та"], "correct": 0}, {"q": "Бошланғич синфларда мусиқа дарсининг тузилиши қайси жавобда тўғри кўрсатилган?", "answers": ["Хор бўлиб куйлаш; мусиқа саводи; мусиқа тинглаш", "Хор бўлиб куйлаш; мусиқа саводи; мусиқа тинглаш; мусиқага мос Ҳаракатларни бажариш; болалар чолғу асбобларида жўр бўлиш", "Мусиқа саводи; мусиқа тинглаш", "Мусиқага мос Ҳаракатларни бажариш; мусиқа тинглаш"], "correct": 0}, {"q": "Бошланғич синфларда мусиқа дарслари неча фаолият асосида ўтилади?", "answers": ["3-хил", "5-хил", "4-хил", "2-хил"], "correct": 0}, {"q": "Бошланғич ва ўрта синфларда, I чорак давомида қанча соат мусиқа дарслари ўтилади?", "answers": ["9 соат", "7 соат", "10 соат", "8 соат"], "correct": 0}, {"q": "Бошланғич ва ўрта синфларда, II чорак давомида қанча соат мусиқа дарслари ўтилади?", "answers": ["7-соат", "9-соат", "10-соат", "8-соат"], "correct": 0}, {"q": "Дарс жараёнида илмийлик принципи қандай ташкил этилади?", "answers": ["Ўқув материалларининг болалар билим ва тажрибаларига мос равишда танлаш, болалар овозининг ривожланиш қонуниятларини уларнинг фикрлаш қобилиятларига мос равишда таҳлил этиш билан", "Дарснинг барча ўқувфаолиятлари ва бу дарс билан кейинги дарсларнинг ўзаро мантиқий боғлаш билан", "Куйлаш ва тинглаш учун танланган асарларни билим вамалака даражасига кўтариш билан", "Болалар овозининг ривожланиш қонуниятларини ҳисобга олиш билан"], "correct": 0}, {"q": "Дарсни педагогик кузатилиши ва билимларни Баҳолаш мақсадга қараб неча турга бўлинади?", "answers": ["Бир неча турга", "3 та", "5 та", "2 та"], "correct": 0}, {"q": "Дефференциал гуруҳда ўқувчилар неча гуруҳга бўлинади?", "answers": ["Мусиқа кобилияти, ўқуви ва овозига қараб уч гуруҳга бўлинади", "Овоз диапазонига қараб икки гуруҳга бўлинади", "Ёшига қараб 4 гуруҳга бўлинади", "Дефференциал гуруҳга фақат мусиқий қобилиятлари бўш бўлган ўқувчилар киради"], "correct": 0}, {"q": "Эмоционал драматургия методи билан мусиқа дарсида нимага эришадилар?", "answers": ["Дарснинг мантиқий яхлитлигига еришилади", "Ўқувчиларни мустақил фикрлашга ундайди", "Дунёқарашини кенгайтиради", "Ўқувчиларни мусиқа қобилиятини ўцирадилар"], "correct": 0}, {"q": "Ҳар бир ўқув йили давомида нечта қўшиқ ўргатилади?", "answers": ["12-14 та", "10-13та", "15 та", "12-15 та"], "correct": 0}, {"q": "Кичик болалар нафасни нима учун кўкрак билан оладилар?", "answers": ["Болаларнинг кўкрак қафаси ҳали тор, қисқа эканлиги сабабли", "Ашула айтганда ҳаво етишмаслиги сабабли", "Куйлашдаги нафас билан -физиологик нафас ўртасида фарқ борлиги учун", "Куйлаш нафаси ривожланмаганлиги учун"], "correct": 0}, {"q": "Кичик ёшдаги болаларни куйлатганда ашулани қандай товуш атакаси билан бошлаш керак?", "answers": ["Фақат юмшоқ атака", "Қаттиқ атака", "Болалар учун ёзилган қўшиқларниfдинамик белги билан бошлаш керак", "Аралаш атака билан"], "correct": 0}, {"q": "Маънавий-маърифий ишларни олиб боришда нимага аҳамият бериш керак?", "answers": ["Табиатга, Она-Ватанга бўлган меҳр-муҳаббатни ошириш", "Бадиий дидни ўцириш", "Ўқувчиларни дунёқарашини Ҳар томонлама ривожлантириш", "Мусиқа дарсларидан ташқари, замон талабига мос равишда тадбирлар тайёрлаб,ўқувчиларда санъатга бўлган қизиқишни ривожлантириш лозим"], "correct": 0}, {"q": "Мактабдан ташқари мусиқа тарбияси ишларига нималар киради?", "answers": ["Музейлар, ўқувчилар саройлари,болалар театрлари, турли тўгараклар,мусиқа мактаблари, болалар ижодиёт марказлари", "Турли тўгараклар", "Музейлар", "Мусиқа мактаблари"], "correct": 0}, {"q": "Мусиқа дарси қайси фанлар билан боғлиқ?", "answers": ["Тасвирий санъат, ритмика, она тили, адабиёт, математика, тарих ва бошқа фанлар билан", "Она тили, жисмоний тарбия, адабиёт", "Математика, тасвирий санъат", "Тарих, адабиёт"], "correct": 0}, {"q": "Мусиқа дарсининг бошқа фанлардан фарқи нимадан иборат?", "answers": ["У инсонларга мусиқани идрок этиш оркали таъсир этади, спетсифик хусусиятлари билан, «Тили» билан, фаол психологик таъсири билан фарқ қилади", "Специфик хусусиятлари билан фарқ килади", "«Тили» билан фарқ қилади,фаол психологик таъсири билан фарқ қилади"], "correct": 0}];
+
+// Test booklets
+const TESTS = [
+  {id:0, icon:'🎼', title:'Musiqa nazariyasi. Solfejio', sub:'Nota, interval, akkord, lad va tonalliklar', data:QUESTIONS1},
+  {id:1, icon:'📚', title:"Musiqa o'qitish metodikasi", sub:'Метод, дарс тузилиши, овоз ва ашула (кирилл)', data:QUESTIONS2},
+];
+
+// shuffle helper
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ---- localStorage persistence ----
+const LS_KEY='musiqaTests_v1';
+function loadAll(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{};}catch(e){return {};}}
+function saveAll(o){try{localStorage.setItem(LS_KEY,JSON.stringify(o));}catch(e){}}
+function getSaved(tid){return loadAll()[tid]||null;}
+function setSaved(tid,d){const a=loadAll();a[tid]=d;saveAll(a);}
+function clearSaved(tid){const a=loadAll();delete a[tid];saveAll(a);}
+function ansCount(s){return s&&s.progress?s.progress.filter(p=>p).length:0;}
+function scoreFromProgress(p){return p.filter(x=>x&&x.correct).length;}
+function persist(done){
+  if(activeTest===null)return;
+  setSaved(activeTest,{
+    opts:quiz.map(q=>q.opts),
+    correct:quiz.map(q=>q.correctText),
+    progress:progress,
+    idx:idx,
+    done:!!done,
+    score:scoreOf(),
+    total:quiz.length,
+    ts:Date.now()
+  });
+}
+
+let quiz=[];          // active quiz (built when a test is chosen)
+let activeTest=null;  // index into TESTS
+let idx=0;
+let navOpen=false;    // navigator collapsed by default
+let progress=[];      // per-question state: null = unanswered, else {chosenText, correct}
+const app=document.getElementById('app');
+const pageHead=document.querySelector('header');
+
+function setHeadForTest(t){
+  pageHead.querySelector('h1').textContent=t.icon+' '+t.title;
+  pageHead.querySelector('p').textContent="Bilimingizni sinab ko'ring — har bir to'g'ri javob uchun +1 ball";
+}
+
+function startTest(tid,resume){
+  activeTest=tid;
+  const t=TESTS[tid];
+  const saved=resume?getSaved(tid):null;
+  if(saved&&saved.opts&&saved.opts.length===t.data.length){
+    quiz=t.data.map((q,i)=>({q:q.q, opts:saved.opts[i], correctText:saved.correct[i]}));
+    progress=saved.progress;
+    idx=Math.min(saved.idx||0, quiz.length-1);
+  }else{
+    quiz=t.data.map(q=>({q:q.q, opts:shuffle(q.answers), correctText:q.answers[q.correct]}));
+    progress=quiz.map(()=>null);
+    idx=0;
+    clearSaved(tid);
+  }
+  navOpen=false;
+  setHeadForTest(t);
+  render();
+}
+
+function renderMenu(){
+  activeTest=null;
+  pageHead.querySelector('h1').textContent='🎓 Test to\'plamlari';
+  pageHead.querySelector('p').textContent='Boshlash uchun test kitobchasini tanlang';
+  app.innerHTML=`
+    <div class="menu">
+      ${TESTS.map(t=>{
+        const s=getSaved(t.id);
+        const ans=ansCount(s);
+        const inProgress=s&&!s.done&&ans>0;
+        const done=s&&s.done;
+        let status='';
+        if(done) status=`<span class="test-status done">✓ Oxirgi natija: ${s.score}/${s.total} (${Math.round(s.score/s.total*100)}%)</span>`;
+        else if(inProgress) status=`<span class="test-status prog">▶ Davom etmoqda — ${ans}/${s.total} javob berilgan</span>`;
+        return `
+        <div class="test-wrap">
+          <button class="test-card" data-test="${t.id}" data-resume="${inProgress?1:0}">
+            <span class="test-icon">${t.icon}</span>
+            <span class="test-body">
+              <span class="test-title">${escapeHtml(t.title)}</span>
+              <span class="test-sub">${escapeHtml(t.sub)}</span>
+              <span class="test-meta">${t.data.length} ta savol</span>
+              ${status}
+            </span>
+            <span class="test-go">${inProgress?'▶':'→'}</span>
+          </button>
+          ${(inProgress||done)?`<button class="test-restart" data-restart="${t.id}">↻ Yangidan boshlash</button>`:''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  app.querySelectorAll('.test-card').forEach(c=>{
+    c.addEventListener('click',()=>startTest(+c.dataset.test, c.dataset.resume==='1'));
+  });
+  app.querySelectorAll('.test-restart').forEach(b=>{
+    b.addEventListener('click',()=>{const tid=+b.dataset.restart;clearSaved(tid);startTest(tid,false);});
+  });
+}
+const letters=['A','B','C','D','E','F'];
+
+function scoreOf(){return progress.filter(p=>p&&p.correct).length;}
+function answeredCount(){return progress.filter(p=>p).length;}
+
+function goTo(i){idx=i;render();}
+
+function render(){
+  persist(false);                  // autosave progress on every view
+  const score=scoreOf();
+  const item=quiz[idx];
+  const st=progress[idx];          // already-answered state (or null)
+  app.innerHTML=`
+    <div class="bar">
+      <button class="home-btn" id="homeBtn" title="Testlar ro'yxati">☰</button>
+      <span class="pill"><b>${idx+1}</b> / ${quiz.length}</span>
+      <div class="progress"><i style="width:${answeredCount()/quiz.length*100}%"></i></div>
+      <span class="pill">Ball: <span class="score">${score}</span></span>
+    </div>
+    <div class="card">
+      <div class="qnum">Savol ${idx+1}</div>
+      <div class="q">${escapeHtml(item.q)}</div>
+      <div class="opts" id="opts">
+        ${item.opts.map((o,i)=>`
+          <button class="opt" data-i="${i}">
+            <span class="mark">${letters[i]}</span>
+            <span>${escapeHtml(o)}</span>
+          </button>`).join('')}
+      </div>
+      <div class="feedback" id="fb"></div>
+      <div class="foot">
+        <button class="btn btn-ghost" id="prevBtn" ${idx===0?'disabled':''}>← Oldingi</button>
+        <button class="btn btn-primary" id="answerBtn" disabled>Javob berish</button>
+        <button class="btn btn-ghost" id="nextBtn">${idx+1<quiz.length?'Keyingisi →':'Natija'}</button>
+      </div>
+    </div>
+    ${navHtml()}`;
+
+  const optsEl=document.getElementById('opts');
+  const answerBtn=document.getElementById('answerBtn');
+  const nextBtn=document.getElementById('nextBtn');
+  const prevBtn=document.getElementById('prevBtn');
+  const fb=document.getElementById('fb');
+  let selected=-1;
+
+  // restore locked state if this question was already answered
+  if(st){
+    optsEl.querySelectorAll('.opt').forEach(b=>{
+      b.disabled=true;
+      const txt=item.opts[+b.dataset.i];
+      if(txt===item.correctText) b.classList.add('correct');
+      else if(txt===st.chosenText) b.classList.add('wrong');
+    });
+    answerBtn.style.display='none';
+    if(st.correct){fb.textContent='✓ To\'g\'ri! +1 ball';fb.className='feedback ok';}
+    else{fb.textContent='✗ Noto\'g\'ri. To\'g\'ri javob yashil rangda';fb.className='feedback no';}
+  }else{
+    optsEl.querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        optsEl.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selected=+btn.dataset.i;
+        answerBtn.disabled=false;
+      });
+    });
+    answerBtn.addEventListener('click',()=>{
+      if(selected<0)return;
+      const chosen=item.opts[selected];
+      const isCorrect=chosen===item.correctText;
+      progress[idx]={chosenText:chosen, correct:isCorrect};
+      render();   // re-render to show locked state + updated grid/score
+    });
+  }
+
+  nextBtn.addEventListener('click',()=>{
+    if(idx+1<quiz.length){idx++;render();}else{renderResult();}
+  });
+  prevBtn.addEventListener('click',()=>{if(idx>0){idx--;render();}});
+  document.getElementById('homeBtn').addEventListener('click',backToMenu);
+
+  bindNav();
+}
+
+function backToMenu(){
+  persist(false);   // progress is saved; safe to leave
+  renderMenu();
+}
+
+function navHtml(){
+  return `
+    <div class="nav">
+      <button class="nav-head" id="navToggle" aria-expanded="${navOpen}">
+        <span class="nav-head-left">
+          <span class="chev">${navOpen?'▾':'▸'}</span>
+          <span>Savollar ro'yxati</span>
+          <span class="nav-count">${answeredCount()}/${quiz.length}</span>
+        </span>
+        <span class="legend-wrap">
+          <span class="legend"><i class="l-green"></i> to'g'ri</span>
+          <span class="legend"><i class="l-red"></i> noto'g'ri</span>
+          <span class="legend"><i class="l-black"></i> javobsiz</span>
+        </span>
+      </button>
+      <div class="grid">
+        ${quiz.map((_,i)=>{
+          if(!navOpen && i>=15) return '';   // collapsed: show only first 15
+          const p=progress[i];
+          let cls='cell';
+          if(p) cls+= p.correct?' done-correct':' done-wrong';
+          if(i===idx) cls+=' current';
+          return `<button class="${cls}" data-go="${i}">${i+1}</button>`;
+        }).join('')}
+      </div>
+      ${navOpen?'':`<div class="nav-more" id="navToggle2">+${quiz.length-15} ko'proq — barchasini ko'rish</div>`}
+    </div>`;
+}
+
+function bindNav(){
+  const toggle=()=>{navOpen=!navOpen;render();};
+  const t=document.getElementById('navToggle');
+  const t2=document.getElementById('navToggle2');
+  if(t) t.addEventListener('click',toggle);
+  if(t2) t2.addEventListener('click',toggle);
+  document.querySelectorAll('.cell').forEach(c=>{
+    c.addEventListener('click',()=>goTo(+c.dataset.go));
+  });
+}
+
+function renderResult(){
+  persist(true);    // mark this test as completed + store final score
+  const score=scoreOf();
+  const pct=Math.round(score/quiz.length*100);
+  const deg=pct*3.6;
+  let grade,gcolor;
+  if(pct>=90){grade="A'lo — Ajoyib! 🌟";gcolor='#1fbf6b';}
+  else if(pct>=70){grade='Yaxshi 👍';gcolor='#6c8cff';}
+  else if(pct>=50){grade='Qoniqarli';gcolor='#e0a93b';}
+  else{grade='Yana urinib ko\'ring 💪';gcolor='#ff4d5e';}
+  app.innerHTML=`
+    <div class="card result">
+      <div class="ring" style="--deg:${deg}deg">
+        <div class="val">${score}<small>/ ${quiz.length}</small></div>
+      </div>
+      <h2>Test yakunlandi!</h2>
+      <p>Siz ${quiz.length} ta savoldan ${score} tasiga to'g'ri javob berdingiz (${pct}%)</p>
+      <div class="grade" style="color:${gcolor}">${grade}</div>
+      <div class="foot">
+        <button class="btn btn-ghost" id="resHome">☰ Testlar</button>
+        <button class="btn btn-primary" id="resRestart">↻ Qaytadan boshlash</button>
+      </div>
+    </div>`;
+  document.getElementById('resRestart').addEventListener('click',restart);
+  document.getElementById('resHome').addEventListener('click',renderMenu);
+}
+
+function restart(){
+  // reshuffle
+  for(let i=0;i<quiz.length;i++){quiz[i].opts=shuffle(quiz[i].opts);}
+  progress=quiz.map(()=>null);
+  idx=0;render();
+}
+
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+renderMenu();
+</script>
+</body>
+</html>
